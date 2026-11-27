@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "c64-lossy-image"
+version = "0.1.0"
+description = "Prepare an image into C64 9-shade flickering multicolor character sets lossily and integrate them to KickAssembler."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.20",
+    "Pillow>=9.0",
+]
+
+[project.optional-dependencies]
+# pygame-ce is optional. Install via: pip install .[preview]
+preview = [
+    "pygame-ce>=2.2.0",
+]
+
+[project.scripts]
+c64-tiles-prepare = "c64_tiles_prepare.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/c64_tiles_prepare"]
