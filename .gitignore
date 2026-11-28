@@ -19,10 +19,14 @@ ENV/
 .vscode/
 *.swp
 
-# Output files
+# Generated C64 Artifacts
+*.prg
 *.npz
+img_data.asm
 *.chr
 *.scr
 *.col
-*.json
+
+# Output files
+c64_split_info.json
 preview_capture.png
