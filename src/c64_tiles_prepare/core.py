@@ -420,7 +420,7 @@ def find_optimal_split(bits_A, bits_B, color_ram, orig_rgb, total_chars, force_s
             bot_budget, force_solids_mode, verbose=False
         )
         rA0, rB0 = reconstruct_bank_frames(slots_0, scr_0, color_ram[:split_r])
-        rA1, rB1 = reconstruct_bank_frames(slots_1, scr_1, color_ram[split_row:])
+        rA1, rB1 = reconstruct_bank_frames(slots_1, scr_1, color_ram[split_r:])
         rec_A = np.vstack([rA0, rA1])
         rec_B = np.vstack([rB0, rB1])
         disp_rgb = 0.5 * (C64_PALETTE_RGB[rec_A] + C64_PALETTE_RGB[rec_B])
