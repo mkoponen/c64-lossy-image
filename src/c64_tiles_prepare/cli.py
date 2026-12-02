@@ -137,9 +137,50 @@ def cmd_export(args):
         asm.append(format_asm_bytes(charsets_b[0]))
         asm.append("")
     else:
-        # (Include the 2-bank logic from your original kickass-exporter.py here)
-        # For brevity, copy the `else:` block from your original script into this list
-        pass 
+        c0a_addr = bank + 0x0000
+        c0b_addr = bank + 0x0800
+        c1a_addr = bank + 0x1000
+        c1b_addr = bank + 0x1800
+        scr_addr = bank + 0x2000
+
+        d018_top_a = calc_d018(bank, scr_addr, c0a_addr)
+        d018_top_b = calc_d018(bank, scr_addr, c0b_addr)
+        d018_bot_a = calc_d018(bank, scr_addr, c1a_addr)
+        d018_bot_b = calc_d018(bank, scr_addr, c1b_addr)
+
+        asm.append(f".const CHARSET_0_A_ADDR = ${c0a_addr:04x}")
+        asm.append(f".const CHARSET_0_B_ADDR = ${c0b_addr:04x}")
+        asm.append(f".const CHARSET_1_A_ADDR = ${c1a_addr:04x}")
+        asm.append(f".const CHARSET_1_B_ADDR = ${c1b_addr:04x}")
+        asm.append(f".const SCREEN_ADDR = ${scr_addr:04x}")
+        asm.append(f".const VIC_D018_TOP_A = ${d018_top_a:02x}")
+        asm.append(f".const VIC_D018_TOP_B = ${d018_top_b:02x}")
+        asm.append(f".const VIC_D018_BOT_A = ${d018_bot_a:02x}")
+        asm.append(f".const VIC_D018_BOT_B = ${d018_bot_b:02x}")
+        asm.append("")
+
+        free0 = 2048 - len(charsets_a[0])
+        free1 = 2048 - len(charsets_a[1])
+
+        asm.append(f'* = CHARSET_0_A_ADDR "Charset 0 Frame A ({bank_char_counts[0]} chars, {free0}B free after)"')
+        asm.append("charset_0_a:")
+        asm.append(format_asm_bytes(charsets_a[0]))
+        asm.append("")
+
+        asm.append(f'* = CHARSET_0_B_ADDR "Charset 0 Frame B ({bank_char_counts[0]} chars, {free0}B free after)"')
+        asm.append("charset_0_b:")
+        asm.append(format_asm_bytes(charsets_b[0]))
+        asm.append("")
+
+        asm.append(f'* = CHARSET_1_A_ADDR "Charset 1 Frame A ({bank_char_counts[1]} chars, {free1}B free after)"')
+        asm.append("charset_1_a:")
+        asm.append(format_asm_bytes(charsets_a[1]))
+        asm.append("")
+
+        asm.append(f'* = CHARSET_1_B_ADDR "Charset 1 Frame B ({bank_char_counts[1]} chars, {free1}B free after)"')
+        asm.append("charset_1_b:")
+        asm.append(format_asm_bytes(charsets_b[1]))
+        asm.append("")
 
     asm.append('* = SCREEN_ADDR "Screen RAM (1000 bytes)"')
     asm.append("screen_data:")
@@ -217,7 +258,7 @@ def cmd_prepare(args):
         bank_counts = [len(slots_0)]
     else:
         num_banks = 2
-        split_row = args.split_row if args.split_row != -1 else find_optimal_split(bits_A, bits_B, color_ram, orig_rgb, args.total_chars, args.force_solids_mode)
+        split_row = args.split_row if args.split_row != -1 else find_optimal_split(bits_A, bits_B, color_ram, orig_rgb, args.total_chars, args.force_solids_mode)        
         irq_raster_line = 50 + split_row * CELL_H
         slots_0, screen_0 = build_bank_charset(bits_A, bits_B, color_ram, orig_rgb, 0, split_row, 256, args.force_solids_mode)
         slots_1, screen_1 = build_bank_charset(bits_A, bits_B, color_ram, orig_rgb, split_row, ROWS, args.total_chars - 256, args.force_solids_mode)
